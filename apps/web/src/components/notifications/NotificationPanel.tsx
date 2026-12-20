@@ -10,7 +10,12 @@ const CATEGORIES: Array<{ key?: NotificationCategory; label: string }> = [
   { key: 'SYSTEM_ALERT', label: 'System' },
 ];
 
-export const NotificationPanel: React.FC = () => {
+export interface NotificationPanelProps {
+  /** Ref to the notification bell trigger, used to restore focus on close. */
+  triggerRef?: React.RefObject<HTMLElement | null>;
+}
+
+export const NotificationPanel: React.FC<NotificationPanelProps> = ({ triggerRef }) => {
   const {
     notifications,
     unreadCount,
@@ -22,11 +27,35 @@ export const NotificationPanel: React.FC = () => {
     setIsOpen,
   } = useNotifications();
 
+  const closePanel = React.useCallback(() => {
+    setIsOpen(false);
+    triggerRef?.current?.focus();
+  }, [setIsOpen, triggerRef]);
+
+  React.useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closePanel();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, closePanel]);
+
   if (!isOpen) return null;
 
   return (
     <div className="notification-panel-overlay fixed inset-0 z-50 overflow-hidden bg-gray-500 bg-opacity-75 flex justify-end">
-      <div className="notification-panel relative w-full max-w-md bg-white shadow-xl flex flex-col h-full">
+      <div
+        id="notification-panel"
+        role="dialog"
+        aria-label="Notification Center"
+        className="notification-panel relative w-full max-w-md bg-white shadow-xl flex flex-col h-full"
+      >
         {/* Header */}
         <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-indigo-600 text-white">
           <div className="flex items-center space-x-2">
@@ -38,7 +67,7 @@ export const NotificationPanel: React.FC = () => {
             )}
           </div>
           <button
-            onClick={() => setIsOpen(false)}
+            onClick={closePanel}
             className="text-white hover:text-gray-200 focus:outline-none text-xl font-bold"
             aria-label="Close Notification Panel"
           >

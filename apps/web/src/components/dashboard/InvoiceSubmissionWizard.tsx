@@ -290,6 +290,22 @@ export const InvoiceSubmissionWizard: React.FC = () => {
 
   const roundedProgress = Math.min(100, Math.round(document.progress ?? 0));
 
+  /** Returns the validation error for a given field, if any. */
+  const getFieldError = (field: InvoiceValidationError['field']): InvoiceValidationError | undefined =>
+    validationErrors.find((err) => err.field === field);
+
+  /** Stable, deterministic id for a field's inline error message. */
+  const errorIdFor = (field: string) => `invoice-wizard-${field}-error`;
+
+  /** Wires aria-describedby / aria-invalid for a field based on its current error. */
+  const fieldA11yProps = (field: InvoiceValidationError['field']) => {
+    const error = getFieldError(field);
+    return {
+      'aria-invalid': error ? ('true' as const) : undefined,
+      'aria-describedby': error ? errorIdFor(field) : undefined,
+    };
+  };
+
   return (
     <KillSwitchGate flagName="fractionalization">
     <div className="bg-white rounded-xl shadow-lg p-6 max-w-2xl mx-auto border border-gray-100">
@@ -326,41 +342,74 @@ export const InvoiceSubmissionWizard: React.FC = () => {
       {step === 'details' && (
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Debtor Name</label>
+            <label htmlFor="invoice-wizard-debtorName" className="block text-sm font-medium text-gray-700 mb-1">
+              Debtor Name
+            </label>
             <input
+              id="invoice-wizard-debtorName"
               type="text"
               className="w-full border rounded-lg p-2 text-sm"
               value={details.debtorName}
               onChange={(e) => setDetails({ ...details, debtorName: e.target.value })}
               placeholder="e.g. AcroCorp Supplies"
+              {...fieldA11yProps('debtorName')}
             />
+            {getFieldError('debtorName') && (
+              <p id={errorIdFor('debtorName')} className="text-red-600 text-xs mt-1">
+                {getFieldError('debtorName')!.message}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Debtor Hash / Identifier</label>
+            <label htmlFor="invoice-wizard-debtorHash" className="block text-sm font-medium text-gray-700 mb-1">
+              Debtor Hash / Identifier
+            </label>
             <input
+              id="invoice-wizard-debtorHash"
               type="text"
               className="w-full border rounded-lg p-2 text-sm font-mono"
               value={details.debtorHash}
               onChange={(e) => setDetails({ ...details, debtorHash: e.target.value })}
               placeholder="0x89aef78c90b..."
+              {...fieldA11yProps('debtorHash')}
             />
+            {getFieldError('debtorHash') && (
+              <p id={errorIdFor('debtorHash')} className="text-red-600 text-xs mt-1">
+                {getFieldError('debtorHash')!.message}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Invoice Amount (Stroops / Base Units)</label>
+            <label htmlFor="invoice-wizard-amount" className="block text-sm font-medium text-gray-700 mb-1">
+              Invoice Amount (Stroops / Base Units)
+            </label>
             <input
+              id="invoice-wizard-amount"
               type="number"
               className="w-full border rounded-lg p-2 text-sm"
               value={details.amount.toString()}
               onChange={(e) => setDetails({ ...details, amount: BigInt(e.target.value || 0) })}
+              {...fieldA11yProps('amount')}
             />
+            {getFieldError('amount') && (
+              <p id={errorIdFor('amount')} className="text-red-600 text-xs mt-1">
+                {getFieldError('amount')!.message}
+              </p>
+            )}
           </div>
 
           {validationErrors.length > 0 && (
-            <div className="bg-red-50 text-red-700 p-3 rounded-lg text-xs space-y-1">
+            <div
+              className="bg-red-50 text-red-700 p-3 rounded-lg text-xs space-y-1"
+              role="alert"
+              aria-live="polite"
+            >
               {validationErrors.map((err, i) => (
-                <p key={i}>• {err.message}</p>
+                <p key={i} id={errorIdFor(err.field)}>
+                  • {err.message}
+                </p>
               ))}
             </div>
           )}
@@ -384,11 +433,13 @@ export const InvoiceSubmissionWizard: React.FC = () => {
 
           <div className="border-2 border-dashed border-gray-300 p-6 text-center rounded-lg space-y-3">
             <input
+              id="invoice-wizard-document"
               type="file"
               accept={ACCEPTED_DOCUMENT_TYPES}
               disabled={document.status === 'uploading'}
               onChange={(e) => void handleRealFileSelected(e.target.files)}
               className="text-sm"
+              aria-label="Supporting document"
             />
             <div>
               <button

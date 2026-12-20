@@ -6,7 +6,11 @@ export const LocaleSwitcher: React.FC = () => {
   const { locale, setLocale } = useI18n();
 
   return (
-    <div className="locale-switcher relative inline-block text-left">
+    <div
+      className="locale-switcher relative inline-block text-left"
+      role="group"
+      aria-label="Language locale"
+    >
       <select
         value={locale}
         onChange={(e) => setLocale(e.target.value as SupportedLocale)}
@@ -15,8 +19,14 @@ export const LocaleSwitcher: React.FC = () => {
       >
         {(Object.keys(SUPPORTED_LOCALES) as SupportedLocale[]).map((locKey) => {
           const loc = SUPPORTED_LOCALES[locKey];
+          const isSelected = loc.code === locale;
           return (
-            <option key={loc.code} value={loc.code}>
+            <option
+              key={loc.code}
+              value={loc.code}
+              aria-pressed={isSelected ? 'true' : 'false'}
+              aria-current={isSelected ? 'true' : undefined}
+            >
               {loc.flag} {loc.nativeName} ({loc.code.toUpperCase()})
             </option>
           );

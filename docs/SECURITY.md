@@ -1,4 +1,28 @@
-# Security: Protocol Pause Enforcement Matrix
+# Security
+
+## Reporting a Vulnerability
+
+Please report security issues **privately**. Do not open a public issue, pull request,
+or discussion for a suspected vulnerability.
+
+**Preferred channel: GitHub Private Vulnerability Reporting (PVR).**
+Open the repository's **Security** tab and select **"Report a vulnerability"**. This
+creates a private advisory visible only to you and the maintainers, and is the only
+channel we currently monitor for incoming reports.
+
+> **Note:** We do not publish a security email address. Any address previously
+> circulated for security reports is not monitored and should not be used. If PVR is
+> unavailable to you for any reason, open a *non-sensitive* issue asking the
+> maintainers to confirm an alternative private channel — do not include vulnerability
+> details in that issue.
+
+When reporting, please include: affected contract(s) and entrypoint(s), a description
+of the impact, and reproduction steps or a proof of concept. Please allow the
+maintainers reasonable time to triage and remediate before any public disclosure.
+
+---
+
+# Protocol Pause Enforcement Matrix
 
 When the admin calls `access_control.pause()`, state-mutating entrypoints across the
 protocol are gated by a cross-contract call to `AccessControlContract.is_paused()`.

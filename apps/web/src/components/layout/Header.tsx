@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { CurrencySwitcher } from '../localization/CurrencySwitcher';
 import { LocaleSwitcher } from '../localization/LocaleSwitcher';
 import { NotificationCenter } from '../notifications/NotificationCenter';
@@ -9,6 +9,8 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onToggleMobileDrawer }) => {
+  const notificationTriggerRef = useRef<HTMLButtonElement>(null);
+
   return (
     <header className="app-header sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between">
       {/* Brand & Mobile Hamburger */}
@@ -36,7 +38,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileDrawer }) => {
         <CurrencySwitcher />
         <LocaleSwitcher />
         <WalletConnection />
-        <NotificationCenter />
+        <NotificationCenter triggerRef={notificationTriggerRef} />
       </div>
     </header>
   );

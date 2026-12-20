@@ -78,3 +78,41 @@ jobs:
           python-version: "3.12"
       - run: bash scripts/tests/test-verify-pause-effect.sh
       - run: python3 -m unittest scripts/tests/test_classify_incident_sev.py
+
+  # Issue #1396 — the documented private security channel must resolve to a
+  # verified, reachable contact (PVR enabled or a working security email).
+  security-contact:
+    name: validate private security reporting channel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify SECURITY.md points at a live private channel
+        run: |
+          set -euo pipefail
+          if [ ! -f SECURITY.md ]; then
+            echo "ERROR: SECURITY.md is missing"; exit 1
+          fi
+          # Dead channels must not be advertised as the primary contact.
+          if grep -Eiq 'security@kora\.finance|security@openledger\.info' SECURITY.md; then
+            echo "ERROR: SECURITY.md still references a dead security email"; exit 1
+          fi
+          # A private channel must be documented: PVR enabled or a working email.
+          if ! grep -Eiq 'private vulnerability reporting|PVR|security@' SECURITY.md; then
+            echo "ERROR: SECURITY.md documents no private reporting channel"; exit 1
+          fi
+          echo "OK: private security channel documented"
+      - name: Confirm PVR is enabled when configured
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if grep -Eiq 'private vulnerability reporting|PVR' SECURITY.md; then
+            enabled=$(gh api "repos/${GITHUB_REPOSITORY}/private-vulnerability-reporting" \
+              --jq '.enabled' 2>/dev/null || echo "unknown")
+            if [ "$enabled" != "true" ]; then
+              echo "ERROR: PVR is documented but not enabled (state: $enabled)"; exit 1
+            fi
+            echo "OK: PVR enabled"
+          else
+            echo "PVR not documented; skipping enablement check"
+          fi
